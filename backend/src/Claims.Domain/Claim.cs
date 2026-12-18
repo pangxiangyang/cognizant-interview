@@ -9,6 +9,8 @@ public sealed class Claim
 {
     private readonly List<StatusChange> _history = [];
 
+    private Claim() { } // used by EF Core when loading from the database
+
     private Claim(NewClaim details, DateTimeOffset submittedAt)
     {
         Id = Guid.NewGuid();
@@ -22,16 +24,16 @@ public sealed class Claim
         SubmittedAt = submittedAt;
     }
 
-    public Guid Id { get; }
-    public Guid ClaimantId { get; }
-    public string PolicyNumber { get; }
-    public string Market { get; }
-    public string Currency { get; }
-    public DateTimeOffset IncidentAt { get; }
-    public string Description { get; }
+    public Guid Id { get; private set; }
+    public Guid ClaimantId { get; private set; }
+    public string PolicyNumber { get; private set; } = null!;
+    public string Market { get; private set; } = null!;
+    public string Currency { get; private set; } = null!;
+    public DateTimeOffset IncidentAt { get; private set; }
+    public string Description { get; private set; } = null!;
 
     /// <summary>What the claimant thinks the damage will cost.</summary>
-    public decimal EstimatedAmount { get; }
+    public decimal EstimatedAmount { get; private set; }
 
     public ClaimStatus Status { get; private set; }
     public Guid? AssignedOfficerId { get; private set; }
@@ -40,7 +42,7 @@ public sealed class Claim
     public decimal? Reserve { get; private set; }
 
     public decimal? ApprovedAmount { get; private set; }
-    public DateTimeOffset SubmittedAt { get; }
+    public DateTimeOffset SubmittedAt { get; private set; }
     public DateTimeOffset? SettledAt { get; private set; }
     public IReadOnlyList<StatusChange> History => _history;
 
