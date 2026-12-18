@@ -9,7 +9,7 @@ public sealed class Claim
 {
     private readonly List<StatusChange> _history = [];
 
-    private Claim(NewClaim details)
+    private Claim(NewClaim details, DateTimeOffset submittedAt)
     {
         Id = Guid.NewGuid();
         ClaimantId = details.ClaimantId;
@@ -19,6 +19,7 @@ public sealed class Claim
         IncidentAt = details.IncidentAt;
         Description = details.Description;
         EstimatedAmount = details.EstimatedAmount;
+        SubmittedAt = submittedAt;
     }
 
     public Guid Id { get; }
@@ -39,6 +40,8 @@ public sealed class Claim
     public decimal? Reserve { get; private set; }
 
     public decimal? ApprovedAmount { get; private set; }
+    public DateTimeOffset SubmittedAt { get; }
+    public DateTimeOffset? SettledAt { get; private set; }
     public IReadOnlyList<StatusChange> History => _history;
 
     public static Claim Submit(NewClaim details, DateTimeOffset now)
@@ -50,7 +53,7 @@ public sealed class Claim
         Require(details.EstimatedAmount > 0, "Estimated amount must be more than zero.");
         Require(details.IncidentAt <= now, "Incident date cannot be in the future.");
 
-        var claim = new Claim(details);
+        var claim = new Claim(details, now);
         claim._history.Add(new StatusChange(null, ClaimStatus.Submitted, details.ClaimantId, now, null));
         return claim;
     }
@@ -116,6 +119,7 @@ public sealed class Claim
         RequireAssignedOfficer(officerId);
         RequireStatus("settled", ClaimStatus.Approved);
 
+        SettledAt = now;
         MoveTo(ClaimStatus.Settled, officerId, now);
     }
 
