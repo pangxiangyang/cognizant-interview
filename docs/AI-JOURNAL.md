@@ -60,7 +60,7 @@ It covers design and build decisions. Where I accepted something without giving 
 ### 9. SQL Server Express or Developer?
 - **Asked:** What's the difference between the two?
 - **AI recommended:** Developer, as it is closer to production. It said Express would also work.
-- **Outcome:** I chose Express. I don't want to keep a bigger SQL Server on my PC for no reason.
+- **Outcome:** I chose Express, as I don't want to keep a SQL Server on my PC for no reason.
 
 ### 10. Database, API, login, outbox and notifications
 - **AI built:** Everything in the backend plan, with tests that run against the real SQL Server.
