@@ -35,3 +35,15 @@ It covers design and build decisions. Where I accepted something without giving 
 ### 6. Scope
 - **AI proposed:** Motor claims only, one complete flow, seeded test users with claimant and officer roles.
 - **Outcome:** Accepted without changes.
+
+## 18 Dec 2026: build step 1, claim rules
+
+### 7. Claim workflow and liability calculation
+- **Asked:** Start building, stopping after the claim rules so I can check them.
+- **AI built:** The claim workflow and liability calculation, with tests written first and seen failing.
+- **Rules the AI chose without asking me:**
+  - A reserve must be set before a claim can be approved.
+  - Only the officer who picked up a claim can act on it. There is no reassignment yet.
+  - The same officer can approve and settle a claim.
+  - The approved amount may be higher than the reserve.
+- **Outcome:** Waiting for my review.

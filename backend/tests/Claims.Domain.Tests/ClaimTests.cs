@@ -35,6 +35,14 @@ public class ClaimTests
     public void Policy_number_is_required() =>
         Assert.Throws<ClaimRuleException>(() => Claim.Submit(Details() with { PolicyNumber = "" }, Now));
 
+    [Fact]
+    public void Market_is_required() =>
+        Assert.Throws<ClaimRuleException>(() => Claim.Submit(Details(market: ""), Now));
+
+    [Fact]
+    public void Currency_is_required() =>
+        Assert.Throws<ClaimRuleException>(() => Claim.Submit(Details(currency: ""), Now));
+
     // --- Picking up ---
 
     [Fact]
