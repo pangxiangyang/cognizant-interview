@@ -40,7 +40,7 @@ It covers design and build decisions. Where I accepted something without giving 
 
 ### 7. Claim workflow and liability calculation
 - **Asked:** Start building, stopping after the claim rules so I can check them.
-- **AI built:** The claim workflow and liability calculation, with tests written first and seen failing.
+- **AI built:** The claim workflow and liability calculation, with 49 tests. 47 were written first and seen failing; the two for required market and currency were added after the code.
 - **Rules the AI chose without asking me:**
   - A reserve must be set before a claim can be approved.
   - Only the officer who picked up a claim can act on it. There is no reassignment yet.
