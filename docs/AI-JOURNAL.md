@@ -76,3 +76,19 @@ It covers design and build decisions. Where I accepted something without giving 
   - The first run of the outbox tests failed for the wrong reason (missing tables), so the AI fixed that and reran them before writing the code.
   - A new test used a made-up officer and broke the workload test. Fixed the test.
 - **Outcome:** Waiting for my review.
+
+## 18 Dec 2026: build step 3, Angular app
+
+### 11. Frontend
+- **Asked:** Start the Angular app. The AI had listed what it would add: Angular's standard packages and a tool that generates the API client.
+- **AI built:** Login, claimant pages (list, report an incident, track and answer) and staff pages (queue, my claims, claim actions, team dashboard).
+- **Choices the AI made without asking me:**
+  - The screens poll every 5 seconds instead of using SignalR.
+  - The login is kept per browser tab, so a claimant and an officer can be open side by side.
+  - The visual style: road-sign green, amber only when someone has to act, and a claim's progress drawn as a road.
+- **Changed in the API along the way:**
+  - Numbers must be real JSON numbers. The spec said "number or string", which made the generated client awkward.
+  - Staff claims now say whether the claim is assigned to the person looking.
+- **How it was checked:** 20 frontend tests, written together with the code and not before it. The AI also took a claim from submission to payment in a real browser, with a claimant and an officer logged in.
+- **Found and fixed in the browser:** updates didn't say which claim they were about, long descriptions had nowhere to be read in full, and the phone header wrapped badly.
+- **Outcome:** Waiting for my review. I also haven't commented on the overdue rule from entry 10.
