@@ -36,13 +36,16 @@ public sealed class StaffClaims(
         if (await db.Claims.SingleOrDefaultAsync(c => c.Id == id, ct) is not { } claim)
             return TypedResults.NotFound();
 
-        action(claim, http.HttpContext!.User.UserId(), time.GetUtcNow());
+        action(claim, OfficerId, time.GetUtcNow());
         await db.SaveChangesAsync(ct);
         return TypedResults.Ok(View(claim, await Names(ct)));
     }
 
+    private Guid OfficerId => http.HttpContext!.User.UserId();
+
     private StaffClaim View(Claim claim, IReadOnlyDictionary<Guid, string> names) =>
-        StaffClaim.From(claim, names, TeamWorkload.IsOverdue(claim, time.GetUtcNow(), options.Value.OverdueAfter));
+        StaffClaim.From(claim, names, OfficerId,
+            TeamWorkload.IsOverdue(claim, time.GetUtcNow(), options.Value.OverdueAfter));
 
     private Task<Dictionary<Guid, string>> Names(CancellationToken ct) =>
         db.Users.ToDictionaryAsync(u => u.Id, u => u.DisplayName, ct);

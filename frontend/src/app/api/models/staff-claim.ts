@@ -5,6 +5,7 @@ import { ClaimStatus } from '../models/claim-status';
 import { TimelineEntry } from '../models/timeline-entry';
 export interface StaffClaim {
   approvedAmount: (number | null);
+  assignedToMe: boolean;
   claimantName: string;
   currency: string;
   description: string;

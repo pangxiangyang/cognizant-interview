@@ -65,6 +65,20 @@ public class ClaimFlowTests(ApiFixture api)
     }
 
     [Fact]
+    public async Task Staff_can_tell_whether_a_claim_is_theirs()
+    {
+        var mei = await api.LoginAsync(ApiFixture.Mei);
+        var olivia = await api.LoginAsync(ApiFixture.Olivia);
+        var daniel = await api.LoginAsync(ApiFixture.Daniel);
+        var id = await mei.SubmitClaim();
+
+        var pickedUp = await olivia.Post($"/api/staff/claims/{id}/pick-up");
+
+        Assert.True((bool?)pickedUp["assignedToMe"]);
+        Assert.False((bool?)(await daniel.GetJson($"/api/staff/claims/{id}"))["assignedToMe"]);
+    }
+
+    [Fact]
     public async Task Broken_rule_is_explained_to_the_caller()
     {
         var mei = await api.LoginAsync(ApiFixture.Mei);

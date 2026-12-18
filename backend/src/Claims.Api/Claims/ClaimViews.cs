@@ -28,6 +28,7 @@ public sealed record StaffClaim(
     string Market,
     string ClaimantName,
     string? OfficerName,
+    bool AssignedToMe,
     string Description,
     DateTimeOffset IncidentAt,
     DateTimeOffset SubmittedAt,
@@ -39,9 +40,10 @@ public sealed record StaffClaim(
     ClaimStatus Status,
     IReadOnlyList<TimelineEntry> Timeline)
 {
-    public static StaffClaim From(Claim c, IReadOnlyDictionary<Guid, string> names, bool isOverdue) => new(
+    public static StaffClaim From(Claim c, IReadOnlyDictionary<Guid, string> names, Guid viewerId, bool isOverdue) => new(
         c.Id, c.PolicyNumber, c.Market, names[c.ClaimantId],
         c.AssignedOfficerId is { } officer ? names[officer] : null,
+        c.AssignedOfficerId == viewerId,
         c.Description, c.IncidentAt, c.SubmittedAt, isOverdue, c.Currency,
         c.EstimatedAmount, c.Reserve, c.ApprovedAmount, c.Status, c.Timeline());
 }

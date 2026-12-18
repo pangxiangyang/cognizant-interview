@@ -21,7 +21,12 @@ builder.Services.AddScoped<StaffClaims>();
 builder.Services.AddScoped<IClaimStatusChangedHandler, ClaimNotificationHandler>();
 builder.Services.Configure<WorkloadOptions>(builder.Configuration.GetSection("Workload"));
 
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options => options.AddDocumentTransformer((document, _, _) =>
+{
+    // The client calls the API on whatever address serves the web app, so the spec shouldn't name one
+    document.Servers?.Clear();
+    return Task.CompletedTask;
+}));
 builder.Services.AddValidation();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
