@@ -54,3 +54,25 @@ It covers design and build decisions. Where I accepted something without giving 
 ### 8. Database
 - **AI offered:** SQL Server (needs installing) or SQLite (no install). It recommended SQL Server.
 - **Outcome:** SQL Server. I will install it.
+
+## 18 Dec 2026: build step 2, database, API and outbox
+
+### 9. SQL Server Express or Developer?
+- **Asked:** What's the difference between the two?
+- **AI recommended:** Developer, as it is closer to production. It said Express would also work.
+- **Outcome:** I chose Express. I don't want to keep a bigger SQL Server on my PC for no reason.
+
+### 10. Database, API, login, outbox and notifications
+- **AI built:** Everything in the backend plan, with tests that run against the real SQL Server.
+- **Changed from the plan by the AI:** The workload and liability dashboards read live claims instead of being updated by events. With one database that is simpler and never out of date. Only notifications use the outbox.
+- **Choices the AI made without asking me:**
+  - A claim is overdue when still with the team more than 7 days after submission, but not while waiting on the claimant.
+  - A claimant can only claim on their own policy, and the policy sets the market and currency.
+  - Claimants never see the reserve.
+  - If two officers grab the same claim, the second one is refused.
+  - A failed event is retried 10 times, then left in the table with its error.
+- **Problems found on the way:**
+  - A package pulled in by others had a known security hole. Pinned a fixed version.
+  - The first run of the outbox tests failed for the wrong reason (missing tables), so the AI fixed that and reran them before writing the code.
+  - A new test used a made-up officer and broke the workload test. Fixed the test.
+- **Outcome:** Waiting for my review.

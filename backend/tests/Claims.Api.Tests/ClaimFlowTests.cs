@@ -1,6 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
+using Claims.Api.Auth;
+using Claims.Api.Data;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Claims.Api.Tests;
 
@@ -104,6 +108,26 @@ public class ClaimFlowTests(ApiFixture api)
         Assert.Single(responses, r => r.StatusCode == HttpStatusCode.OK);
         Assert.Single(responses, r =>
             r.StatusCode is HttpStatusCode.Conflict or HttpStatusCode.UnprocessableEntity);
+    }
+
+    [Fact]
+    public async Task Saving_over_someone_elses_change_is_refused()
+    {
+        var mei = await api.LoginAsync(ApiFixture.Mei);
+        var id = await mei.SubmitClaim();
+        await using var first = api.Services.CreateAsyncScope();
+        await using var second = api.Services.CreateAsyncScope();
+        var firstDb = first.ServiceProvider.GetRequiredService<ClaimsDbContext>();
+        var secondDb = second.ServiceProvider.GetRequiredService<ClaimsDbContext>();
+        var officers = await firstDb.Users.Where(u => u.Role == Role.Officer).Select(u => u.Id).ToListAsync();
+        var firstCopy = await firstDb.Claims.SingleAsync(c => c.Id == id);
+        var secondCopy = await secondDb.Claims.SingleAsync(c => c.Id == id);
+
+        firstCopy.PickUp(officers[0], DateTimeOffset.UtcNow);
+        await firstDb.SaveChangesAsync();
+        secondCopy.PickUp(officers[1], DateTimeOffset.UtcNow);
+
+        await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => secondDb.SaveChangesAsync());
     }
 
     [Fact]

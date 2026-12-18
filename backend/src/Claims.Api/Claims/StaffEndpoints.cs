@@ -80,7 +80,8 @@ public static class StaffEndpoints
             workload.UnassignedOverdue,
             workload.Officers
                 .Select(o => new OfficerWorkloadView(names[o.OfficerId], o.UnderReview, o.WaitingOnClaimant,
-                    o.AwaitingPayment, o.Overdue, o.Settled, o.AverageDaysToSettle))
+                    o.AwaitingPayment, o.Overdue, o.Settled,
+                    o.AverageDaysToSettle is { } days ? Math.Round(days, 1) : null))
                 .OrderBy(o => o.OfficerName)
                 .ToList()));
     }
