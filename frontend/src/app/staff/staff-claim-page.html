@@ -1,0 +1,166 @@
+@if (claim.error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+@if (claim.value(); as c) {
+  <div class="page-head">
+    <h1>{{ c.description }}</h1>
+    <app-status [status]="c.status" role="Officer" />
+  </div>
+
+  <div class="split">
+    <div class="stack">
+      <section class="panel">
+        <dl class="facts">
+          <dt>What happened</dt>
+          <dd class="said">{{ c.description }}</dd>
+          <dt>Claimant</dt>
+          <dd>{{ c.claimantName }}</dd>
+          <dt>Policy</dt>
+          <dd>{{ c.policyNumber }} ({{ c.market }})</dd>
+          <dt>Incident</dt>
+          <dd>{{ c.incidentAt | date: 'd MMM y, HH:mm' }}</dd>
+          <dt>Officer</dt>
+          <dd>{{ c.officerName ?? 'Not assigned' }}</dd>
+          <dt>Claimant’s estimate</dt>
+          <dd>{{ c.estimatedAmount | money: c.currency }}</dd>
+          <dt>Reserve</dt>
+          <dd>
+            @if (c.reserve !== null) {
+              {{ c.reserve | money: c.currency }}
+            } @else {
+              Not set
+            }
+          </dd>
+          @if (c.approvedAmount !== null) {
+            <dt>Approved amount</dt>
+            <dd>
+              <strong>{{ c.approvedAmount | money: c.currency }}</strong>
+            </dd>
+          }
+        </dl>
+        @if (c.isOverdue) {
+          <p class="late">Overdue</p>
+        }
+      </section>
+
+      @if (problem(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+
+      @if (c.status === 'Submitted') {
+        <section class="panel stack">
+          <p>Nobody is working on this claim yet.</p>
+          <div>
+            <button type="button" [disabled]="busy()" (click)="pickUp()">Pick up claim</button>
+          </div>
+        </section>
+      } @else if (c.status === 'Rejected' || c.status === 'Settled') {
+        <p class="panel">This claim is closed.</p>
+      } @else if (!c.assignedToMe) {
+        <p class="panel">{{ c.officerName }} is handling this claim, so only they can change it.</p>
+      } @else if (c.status === 'Approved') {
+        <section class="panel stack">
+          <p>
+            Mark the claim as paid once {{ c.approvedAmount! | money: c.currency }} has been sent.
+            This closes the claim.
+          </p>
+          <div>
+            <button type="button" [disabled]="busy()" (click)="settle()">Mark as paid</button>
+          </div>
+        </section>
+      } @else {
+        <section class="panel stack">
+          <form class="inline" (ngSubmit)="saveReserve()">
+            <div>
+              <label for="reserve"
+                >{{ c.reserve === null ? 'Reserve' : 'New reserve' }} ({{ c.currency }})</label
+              >
+              <input
+                id="reserve"
+                name="reserve"
+                type="number"
+                min="0"
+                step="0.01"
+                [(ngModel)]="reserve"
+              />
+            </div>
+            <button class="quiet" [disabled]="busy() || reserve() === null">Set reserve</button>
+          </form>
+
+          @if (c.status === 'InfoRequested') {
+            <p class="muted">
+              You can decide on this claim once {{ c.claimantName }} has answered.
+            </p>
+          } @else {
+            <form class="stack" (ngSubmit)="ask()">
+              <div>
+                <label for="question">Question for the claimant</label>
+                <textarea
+                  id="question"
+                  name="question"
+                  [(ngModel)]="question"
+                  maxlength="2000"
+                ></textarea>
+              </div>
+              <div>
+                <button class="quiet" [disabled]="busy() || !question().trim()">
+                  Ask claimant
+                </button>
+              </div>
+            </form>
+
+            <form class="stack" (ngSubmit)="approve()">
+              <div class="inline">
+                <div>
+                  <label for="amount">Amount to approve ({{ c.currency }})</label>
+                  <input
+                    id="amount"
+                    name="amount"
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    [(ngModel)]="amount"
+                    [disabled]="c.reserve === null"
+                    aria-describedby="amount-hint"
+                  />
+                </div>
+                <button [disabled]="busy() || c.reserve === null || !amount()">
+                  Approve claim
+                </button>
+              </div>
+              <p id="amount-hint" class="hint">
+                @if (c.reserve === null) {
+                  Set a reserve before approving.
+                } @else {
+                  Up to the reserve of {{ c.reserve | money: c.currency }}.
+                }
+              </p>
+            </form>
+
+            <form class="stack" (ngSubmit)="reject()">
+              <div>
+                <label for="reason">Reason for rejecting</label>
+                <textarea
+                  id="reason"
+                  name="reason"
+                  [(ngModel)]="reason"
+                  maxlength="2000"
+                  aria-describedby="reason-hint"
+                ></textarea>
+                <p id="reason-hint" class="hint">The claimant will see this.</p>
+              </div>
+              <div>
+                <button class="danger" [disabled]="busy() || !reason().trim()">Reject claim</button>
+              </div>
+            </form>
+          }
+        </section>
+      }
+    </div>
+
+    <section class="panel" aria-label="Progress">
+      <app-claim-road [timeline]="c.timeline" role="Officer" />
+    </section>
+  </div>
+}
