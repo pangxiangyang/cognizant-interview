@@ -172,6 +172,25 @@ public class ClaimTests
         Assert.Throws<ClaimRuleException>(() => InStatus(ClaimStatus.UnderReview).Approve(Officer, 0m, Now));
 
     [Fact]
+    public void Approved_amount_cannot_exceed_the_reserve()
+    {
+        var claim = InStatus(ClaimStatus.UnderReview, reserve: 5000m);
+
+        Assert.Throws<ClaimRuleException>(() => claim.Approve(Officer, 5000.01m, Now));
+        Assert.Equal(ClaimStatus.UnderReview, claim.Status);
+    }
+
+    [Fact]
+    public void Full_reserve_can_be_approved()
+    {
+        var claim = InStatus(ClaimStatus.UnderReview, reserve: 5000m);
+
+        claim.Approve(Officer, 5000m, Now);
+
+        Assert.Equal(5000m, claim.ApprovedAmount);
+    }
+
+    [Fact]
     public void Claim_cannot_be_approved_while_waiting_for_the_claimant() =>
         Assert.Throws<ClaimRuleException>(() => InStatus(ClaimStatus.InfoRequested).Approve(Officer, 1m, Now));
 

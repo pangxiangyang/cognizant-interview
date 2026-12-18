@@ -46,4 +46,11 @@ It covers design and build decisions. Where I accepted something without giving 
   - Only the officer who picked up a claim can act on it. There is no reassignment yet.
   - The same officer can approve and settle a claim.
   - The approved amount may be higher than the reserve.
-- **Outcome:** Waiting for my review.
+- **My review:**
+  - Same officer approving and settling: kept. No need to overcomplicate the workflow now. A second approver is a possible next step.
+  - Approving more than the reserve: changed. It is now blocked, and the officer has to raise the reserve first. The AI had flagged this and recommended blocking it.
+  - The other two rules were listed for me, and I did not comment on them.
+
+### 8. Database
+- **AI offered:** SQL Server (needs installing) or SQLite (no install). It recommended SQL Server.
+- **Outcome:** SQL Server. I will install it.

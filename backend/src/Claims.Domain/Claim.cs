@@ -96,6 +96,7 @@ public sealed class Claim
         RequireStatus("approved", ClaimStatus.UnderReview);
         Require(Reserve is not null, "Set a reserve before approving the claim.");
         Require(amount > 0, "Approved amount must be more than zero.");
+        Require(amount <= Reserve, "Approved amount cannot be more than the reserve. Raise the reserve first.");
 
         ApprovedAmount = amount;
         MoveTo(ClaimStatus.Approved, officerId, now);
