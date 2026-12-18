@@ -1,5 +1,7 @@
 using Claims.Api.Auth;
 using Claims.Api.Claims;
+using Claims.Api.Notifications;
+using Claims.Api.Outbox;
 using Claims.Domain;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,6 +15,40 @@ public sealed class ClaimsDbContext(DbContextOptions<ClaimsDbContext> options) :
     public DbSet<Claim> Claims => Set<Claim>();
     public DbSet<Policy> Policies => Set<Policy>();
     public DbSet<User> Users => Set<User>();
+    public DbSet<OutboxMessage> Outbox => Set<OutboxMessage>();
+    public DbSet<Notification> Notifications => Set<Notification>();
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        AddEventsForStatusChanges();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken ct = default)
+    {
+        AddEventsForStatusChanges();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, ct);
+    }
+
+    /// <summary>
+    /// Every new step in a claim's timeline becomes an event in the same save, so the claim and its event are
+    /// stored together or not at all. Doing it here means no endpoint can forget to send one.
+    /// </summary>
+    private void AddEventsForStatusChanges()
+    {
+        ChangeTracker.DetectChanges();
+
+        var claims = ChangeTracker.Entries<Claim>().ToDictionary(e => e.Entity.Id, e => e.Entity);
+        var newSteps = ChangeTracker.Entries<StatusChange>()
+            .Where(e => e.State == EntityState.Added)
+            .Select(e => (Claim: claims[e.Property<Guid>("ClaimId").CurrentValue], Step: e.Entity))
+            .OrderBy(x => x.Step.At)
+            .ToList();
+
+        foreach (var (claim, step) in newSteps)
+            Outbox.Add(OutboxMessage.For(new ClaimStatusChanged(
+                Guid.NewGuid(), claim.Id, claim.ClaimantId, step.From, step.To, step.Note, step.At)));
+    }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder conventions)
     {
@@ -29,6 +65,21 @@ public sealed class ClaimsDbContext(DbContextOptions<ClaimsDbContext> options) :
             user.Property(u => u.Username).HasMaxLength(50);
             user.Property(u => u.DisplayName).HasMaxLength(100);
             user.HasIndex(u => u.Username).IsUnique();
+        });
+
+        model.Entity<OutboxMessage>(message =>
+        {
+            message.ToTable("Messages", "outbox");
+            // Keeps "what's still waiting?" quick as the table fills up with processed messages
+            message.HasIndex(m => m.Id).HasDatabaseName("IX_Messages_Pending").HasFilter("[ProcessedAt] IS NULL");
+            message.HasIndex(m => m.ClaimId);
+        });
+
+        model.Entity<Notification>(notification =>
+        {
+            notification.ToTable("Notifications", "notifications");
+            notification.HasIndex(n => n.EventId).IsUnique();
+            notification.HasIndex(n => n.UserId);
         });
 
         model.Entity<Policy>(policy =>

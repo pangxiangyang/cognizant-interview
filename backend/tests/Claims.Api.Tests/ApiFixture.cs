@@ -3,9 +3,12 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
 using Claims.Api.Data;
+using Claims.Api.Outbox;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Claims.Api.Tests;
 
@@ -35,6 +38,10 @@ public sealed class ApiFixture : WebApplicationFactory<Program>
     {
         builder.UseSetting("ConnectionStrings:Claims", ConnectionString);
         builder.UseSetting("DemoData:SeedClaims", "false");
+
+        // Tests run the outbox themselves, so the background worker would only get in the way
+        builder.ConfigureTestServices(services =>
+            services.Remove(services.Single(s => s.ImplementationType == typeof(OutboxWorker))));
     }
 
     public async Task<HttpClient> LoginAsync(string username)
