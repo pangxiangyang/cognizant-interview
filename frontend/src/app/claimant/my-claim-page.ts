@@ -6,12 +6,13 @@ import { Api } from '../api/api';
 import { getMyClaim, provideInfo } from '../api/functions';
 import { errorMessage } from '../core/error-message';
 import { polled } from '../core/polled';
+import { ClaimIdPipe } from '../shared/claim-id.pipe';
 import { ClaimRoad } from '../shared/claim-road';
 import { MoneyPipe } from '../shared/money.pipe';
 
 @Component({
   selector: 'app-my-claim-page',
-  imports: [ClaimRoad, DatePipe, FormsModule, MoneyPipe, RouterLink],
+  imports: [ClaimIdPipe, ClaimRoad, DatePipe, FormsModule, MoneyPipe, RouterLink],
   template: `
     <p class="back"><a routerLink="/my/claims">Back to my claims</a></p>
     @if (claim.error(); as message) {
@@ -51,6 +52,8 @@ import { MoneyPipe } from '../shared/money.pipe';
           <section class="panel stack">
             <h2>Details</h2>
             <dl class="facts">
+              <dt>Claim ID</dt>
+              <dd>{{ c.id | claimId }}</dd>
               <dt>What happened</dt>
               <dd class="said">{{ c.description }}</dd>
               <dt>Policy</dt>

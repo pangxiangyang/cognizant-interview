@@ -4,6 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Api } from '../api/api';
 import { getAssignedClaims, getQueue } from '../api/functions';
 import { polled } from '../core/polled';
+import { ClaimIdPipe } from '../shared/claim-id.pipe';
 import { MoneyPipe } from '../shared/money.pipe';
 import { StatusTag } from '../shared/status-tag';
 
@@ -23,7 +24,7 @@ const LISTS = {
 /** The unassigned queue and the officer's own claims are the same table over different data. */
 @Component({
   selector: 'app-staff-list-page',
-  imports: [DatePipe, MoneyPipe, RouterLink, StatusTag],
+  imports: [ClaimIdPipe, DatePipe, MoneyPipe, RouterLink, StatusTag],
   template: `
     <div class="page-head">
       <h1>{{ list.heading }}</h1>
@@ -38,7 +39,8 @@ const LISTS = {
           <table>
             <thead>
               <tr>
-                <th>Claim</th>
+                <th>Claim ID</th>
+                <th>What happened</th>
                 <th>Claimant</th>
                 <th>Market</th>
                 <th>Submitted</th>
@@ -50,6 +52,9 @@ const LISTS = {
               @for (c of rows; track c.id) {
                 <tr>
                   <td>
+                    <a [routerLink]="['/staff/claims', c.id]">{{ c.id | claimId }}</a>
+                  </td>
+                  <td class="what">
                     <a [routerLink]="['/staff/claims', c.id]">{{ c.description }}</a>
                   </td>
                   <td>{{ c.claimantName }}</td>
@@ -73,7 +78,7 @@ const LISTS = {
     }
   `,
   styles: `
-    td:first-child {
+    .what {
       min-width: 14rem;
       max-width: 24rem;
       overflow-wrap: anywhere;

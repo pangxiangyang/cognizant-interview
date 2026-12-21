@@ -53,14 +53,17 @@ import { StatusTag } from '../shared/status-tag';
         <ul>
           @for (update of updates.value(); track $index) {
             <li>
-              <a [routerLink]="['/my/claims', update.claimId]">{{ update.message }}</a>
-              <span class="hint">
-                Claim {{ update.claimId | claimId }},
-                @if (descriptions().get(update.claimId); as claim) {
-                  {{ claim }},
-                }
-                {{ update.createdAt | date: 'd MMM, HH:mm' }}</span
-              >
+              <a class="update" [routerLink]="['/my/claims', update.claimId]">
+                <span class="message">{{ update.message }}</span>
+                <span class="hint">
+                  <span class="id">Claim {{ update.claimId | claimId }}</span
+                  >,
+                  @if (descriptions().get(update.claimId); as claim) {
+                    {{ claim }},
+                  }
+                  {{ update.createdAt | date: 'd MMM, HH:mm' }}
+                </span>
+              </a>
             </li>
           } @empty {
             <li class="muted">We’ll tell you here when something changes.</li>
@@ -96,10 +99,22 @@ import { StatusTag } from '../shared/status-tag';
       overflow-y: auto;
     }
     li {
-      display: grid;
       padding: 0.625rem 0;
       border-top: 1px solid var(--line);
       overflow-wrap: anywhere;
+    }
+    .update {
+      display: grid;
+      text-decoration: none;
+    }
+    .update .id {
+      color: var(--green);
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+    .update:hover .message {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
     }
   `,
 })

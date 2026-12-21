@@ -95,7 +95,9 @@ It covers design and build decisions. Where I accepted something without giving 
 
 ## 21 Dec 2026: changes after trying the app
 
-### 12. Claim ID on the claimant page
+### 12. Claim ID for claimants and officers
 - **Asked:** Show a claim ID in the claim list, and the matching ID on each update.
 - **AI built:** Both, using the first 8 characters of the existing ID. Links and API calls still use the full one.
+- **I then asked for more:** Make each update link to its claim, and show the ID to officers too.
+- **AI built:** The whole update is now one link, with the claim ID underlined. The update text already was a link, but that wasn't clear. Officers see the ID in both lists and on the claim page. The AI also added it to the claimant's claim page.
 - **Trade-off:** Two claims could in theory share a short ID. A proper claim number would need a database change.

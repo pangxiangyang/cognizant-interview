@@ -15,13 +15,14 @@ import {
 import { StaffClaim } from '../api/models';
 import { errorMessage } from '../core/error-message';
 import { polled } from '../core/polled';
+import { ClaimIdPipe } from '../shared/claim-id.pipe';
 import { ClaimRoad } from '../shared/claim-road';
 import { MoneyPipe } from '../shared/money.pipe';
 import { StatusTag } from '../shared/status-tag';
 
 @Component({
   selector: 'app-staff-claim-page',
-  imports: [ClaimRoad, DatePipe, FormsModule, MoneyPipe, StatusTag],
+  imports: [ClaimIdPipe, ClaimRoad, DatePipe, FormsModule, MoneyPipe, StatusTag],
   templateUrl: './staff-claim-page.html',
   styles: `
     .inline {
