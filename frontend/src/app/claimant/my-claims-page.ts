@@ -112,10 +112,6 @@ import { StatusTag } from '../shared/status-tag';
       text-decoration: underline;
       text-underline-offset: 0.2em;
     }
-    .update:hover .message {
-      text-decoration: underline;
-      text-underline-offset: 0.2em;
-    }
   `,
 })
 export class MyClaimsPage {
