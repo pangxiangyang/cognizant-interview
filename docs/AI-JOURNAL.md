@@ -75,7 +75,7 @@ It covers design and build decisions. Where I accepted something without giving 
   - A package pulled in by others had a known security hole. Pinned a fixed version.
   - The first run of the outbox tests failed for the wrong reason (missing tables), so the AI fixed that and reran them before writing the code.
   - A new test used a made-up officer and broke the workload test. Fixed the test.
-- **Outcome:** Waiting for my review.
+- **My review (21 Dec):** Kept the overdue rule and the dashboards reading live claims. I gave no reasons, and did not comment on the other choices.
 
 ## 18 Dec 2026: build step 3, Angular app
 
@@ -91,4 +91,4 @@ It covers design and build decisions. Where I accepted something without giving 
   - Staff claims now say whether the claim is assigned to the person looking.
 - **How it was checked:** 20 frontend tests, written together with the code and not before it. The AI also took a claim from submission to payment in a real browser, with a claimant and an officer logged in.
 - **Found and fixed in the browser:** updates didn't say which claim they were about, long descriptions had nowhere to be read in full, and the phone header wrapped badly.
-- **Outcome:** Waiting for my review. I also haven't commented on the overdue rule from entry 10.
+- **My review (21 Dec):** Kept the 5-second polling and the visual style. I gave no reasons, and did not comment on the other choices.
