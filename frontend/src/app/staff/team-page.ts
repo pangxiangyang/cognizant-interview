@@ -57,9 +57,8 @@ import { MoneyPipe } from '../shared/money.pipe';
         <p>
           {{ team.unassigned }} waiting in the queue
           @if (team.unassignedOverdue) {
-            , <span class="late">{{ team.unassignedOverdue }} overdue</span>
+            <span class="late">({{ team.unassignedOverdue }} overdue)</span>
           }
-          .
         </p>
         <div class="table-scroll">
           <table>
