@@ -4,12 +4,13 @@ import { RouterLink } from '@angular/router';
 import { Api } from '../api/api';
 import { getMyClaims, getMyNotifications } from '../api/functions';
 import { polled } from '../core/polled';
+import { ClaimIdPipe } from '../shared/claim-id.pipe';
 import { MoneyPipe } from '../shared/money.pipe';
 import { StatusTag } from '../shared/status-tag';
 
 @Component({
   selector: 'app-my-claims-page',
-  imports: [DatePipe, MoneyPipe, RouterLink, StatusTag],
+  imports: [ClaimIdPipe, DatePipe, MoneyPipe, RouterLink, StatusTag],
   template: `
     <div class="page-head">
       <h1>My claims</h1>
@@ -29,7 +30,10 @@ import { StatusTag } from '../shared/status-tag';
           >
             <h2>{{ claim.description }}</h2>
             <app-status [status]="claim.status" role="Claimant" />
-            <span class="muted">Reported {{ claim.submittedAt | date: 'd MMM y' }}</span>
+            <span class="muted"
+              >Claim {{ claim.id | claimId }}, reported
+              {{ claim.submittedAt | date: 'd MMM y' }}</span
+            >
             <span class="num">{{
               claim.approvedAmount ?? claim.estimatedAmount | money: claim.currency
             }}</span>
@@ -51,6 +55,7 @@ import { StatusTag } from '../shared/status-tag';
             <li>
               <a [routerLink]="['/my/claims', update.claimId]">{{ update.message }}</a>
               <span class="hint">
+                Claim {{ update.claimId | claimId }},
                 @if (descriptions().get(update.claimId); as claim) {
                   {{ claim }},
                 }

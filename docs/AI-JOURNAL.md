@@ -92,3 +92,10 @@ It covers design and build decisions. Where I accepted something without giving 
 - **How it was checked:** 20 frontend tests, written together with the code and not before it. The AI also took a claim from submission to payment in a real browser, with a claimant and an officer logged in.
 - **Found and fixed in the browser:** updates didn't say which claim they were about, long descriptions had nowhere to be read in full, and the phone header wrapped badly.
 - **My review (21 Dec):** Kept the 5-second polling and the visual style. I gave no reasons, and did not comment on the other choices.
+
+## 21 Dec 2026: changes after trying the app
+
+### 12. Claim ID on the claimant page
+- **Asked:** Show a claim ID in the claim list, and the matching ID on each update.
+- **AI built:** Both, using the first 8 characters of the existing ID. Links and API calls still use the full one.
+- **Trade-off:** Two claims could in theory share a short ID. A proper claim number would need a database change.
