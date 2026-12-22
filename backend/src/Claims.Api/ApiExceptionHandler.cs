@@ -24,6 +24,12 @@ public sealed class ApiExceptionHandler(IProblemDetailsService problems) : IExce
                 Title = "Someone else changed this claim",
                 Detail = "Reload the claim and try again."
             },
+            BadHttpRequestException bad => new()
+            {
+                Status = bad.StatusCode,
+                Title = "Invalid request",
+                Detail = "The request couldn't be read. Check that every value has the right format."
+            },
             _ => null
         };
         if (problem is null) return false;

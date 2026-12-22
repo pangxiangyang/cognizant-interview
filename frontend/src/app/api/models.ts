@@ -3,6 +3,7 @@
 
 export type { AmountRequest } from './models/amount-request';
 export type { ClaimStatus } from './models/claim-status';
+export type { HttpValidationProblemDetails } from './models/http-validation-problem-details';
 export type { LiabilityExposure } from './models/liability-exposure';
 export type { LoginRequest } from './models/login-request';
 export type { LoginResponse } from './models/login-response';

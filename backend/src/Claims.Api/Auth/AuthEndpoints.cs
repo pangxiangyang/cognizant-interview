@@ -13,7 +13,9 @@ public sealed record LoginResponse(string Token, string DisplayName, Role Role);
 public static class AuthEndpoints
 {
     public static void MapAuthEndpoints(this IEndpointRouteBuilder app) =>
-        app.MapPost("/api/auth/login", Login).WithName("Login").WithTags("Auth");
+        app.MapPost("/api/auth/login", Login).WithName("Login").WithTags("Auth")
+            .ProducesValidationProblem()
+            .Produces(StatusCodes.Status401Unauthorized);
 
     private static async Task<Results<Ok<LoginResponse>, UnauthorizedHttpResult>> Login(
         LoginRequest request, ClaimsDbContext db, IPasswordHasher<User> hasher, TokenIssuer tokens,

@@ -27,6 +27,13 @@ public static class AuthSetup
             .AddPolicy(nameof(Role.Officer), p => p.RequireRole(nameof(Role.Officer)));
     }
 
+    /// <summary>Only lets this role in, and lists the two refusals in the OpenAPI spec.</summary>
+    public static TBuilder RequireRole<TBuilder>(this TBuilder endpoints, Role role)
+        where TBuilder : IEndpointConventionBuilder =>
+        endpoints.RequireAuthorization(role.ToString()).WithMetadata(
+            new ProducesResponseTypeMetadata(StatusCodes.Status401Unauthorized, typeof(void)),
+            new ProducesResponseTypeMetadata(StatusCodes.Status403Forbidden, typeof(void)));
+
     public static Guid UserId(this ClaimsPrincipal user) =>
         Guid.Parse(user.FindFirstValue(JwtRegisteredClaimNames.Sub)!);
 

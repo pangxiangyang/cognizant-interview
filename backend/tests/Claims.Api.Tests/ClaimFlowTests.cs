@@ -108,6 +108,17 @@ public class ClaimFlowTests(ApiFixture api)
     }
 
     [Fact]
+    public async Task Amount_that_is_not_a_number_is_a_bad_request()
+    {
+        var olivia = await api.LoginAsync(ApiFixture.Olivia);
+
+        var problem = await olivia.Put(
+            $"/api/staff/claims/{Guid.NewGuid()}/reserve", new { amount = "abc" }, HttpStatusCode.BadRequest);
+
+        Assert.Contains("couldn't be read", (string)problem["detail"]!);
+    }
+
+    [Fact]
     public async Task Only_one_of_two_officers_gets_the_claim_when_both_pick_it_up_at_once()
     {
         var mei = await api.LoginAsync(ApiFixture.Mei);

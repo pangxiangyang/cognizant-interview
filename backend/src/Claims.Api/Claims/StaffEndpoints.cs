@@ -32,11 +32,12 @@ public static class StaffEndpoints
 {
     public static void MapStaffEndpoints(this IEndpointRouteBuilder app)
     {
-        var staff = app.MapGroup("/api/staff").RequireAuthorization(nameof(Role.Officer)).WithTags("Staff");
+        var staff = app.MapGroup("/api/staff").RequireRole(Role.Officer).WithTags("Staff");
 
         staff.MapGet("/queue", (
                 Guid? after, StaffClaims claims, CancellationToken ct, [Range(1, 100)] int limit = 20) =>
-            claims.Queue(after, limit, ct)).WithName("GetQueue");
+            claims.Queue(after, limit, ct)).WithName("GetQueue")
+            .ProducesValidationProblem();
 
         staff.MapGet("/claims", (ClaimsPrincipal user, StaffClaims claims, CancellationToken ct) =>
         {
@@ -58,16 +59,20 @@ public static class StaffEndpoints
             claims.Act(id, (c, officer, now) => c.PickUp(officer, now), ct)).WithName("PickUpClaim");
 
         action.MapPut("/reserve", (Guid id, AmountRequest body, StaffClaims claims, CancellationToken ct) =>
-            claims.Act(id, (c, officer, _) => c.SetReserve(officer, body.Amount), ct)).WithName("SetReserve");
+            claims.Act(id, (c, officer, _) => c.SetReserve(officer, body.Amount), ct)).WithName("SetReserve")
+            .ProducesValidationProblem();
 
         action.MapPost("/request-info", (Guid id, RequestInfoRequest body, StaffClaims claims, CancellationToken ct) =>
-            claims.Act(id, (c, officer, now) => c.RequestInfo(officer, body.Question, now), ct)).WithName("RequestInfo");
+            claims.Act(id, (c, officer, now) => c.RequestInfo(officer, body.Question, now), ct)).WithName("RequestInfo")
+            .ProducesValidationProblem();
 
         action.MapPost("/approve", (Guid id, AmountRequest body, StaffClaims claims, CancellationToken ct) =>
-            claims.Act(id, (c, officer, now) => c.Approve(officer, body.Amount, now), ct)).WithName("ApproveClaim");
+            claims.Act(id, (c, officer, now) => c.Approve(officer, body.Amount, now), ct)).WithName("ApproveClaim")
+            .ProducesValidationProblem();
 
         action.MapPost("/reject", (Guid id, RejectRequest body, StaffClaims claims, CancellationToken ct) =>
-            claims.Act(id, (c, officer, now) => c.Reject(officer, body.Reason, now), ct)).WithName("RejectClaim");
+            claims.Act(id, (c, officer, now) => c.Reject(officer, body.Reason, now), ct)).WithName("RejectClaim")
+            .ProducesValidationProblem();
 
         action.MapPost("/settle", (Guid id, StaffClaims claims, CancellationToken ct) =>
             claims.Act(id, (c, officer, now) => c.Settle(officer, now), ct)).WithName("SettleClaim");

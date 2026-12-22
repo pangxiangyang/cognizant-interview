@@ -12,7 +12,7 @@ public static class NotificationEndpoints
 {
     public static void MapNotificationEndpoints(this IEndpointRouteBuilder app) =>
         app.MapGet("/api/my/notifications", GetMine)
-            .RequireAuthorization(nameof(Role.Claimant)).WithTags("Claimant").WithName("GetMyNotifications");
+            .RequireRole(Role.Claimant).WithTags("Claimant").WithName("GetMyNotifications");
 
     private static async Task<Ok<List<NotificationView>>> GetMine(
         ClaimsPrincipal user, ClaimsDbContext db, CancellationToken ct)

@@ -22,14 +22,16 @@ public static class ClaimantEndpoints
 {
     public static void MapClaimantEndpoints(this IEndpointRouteBuilder app)
     {
-        var my = app.MapGroup("/api/my").RequireAuthorization(nameof(Role.Claimant)).WithTags("Claimant");
+        var my = app.MapGroup("/api/my").RequireRole(Role.Claimant).WithTags("Claimant");
 
         my.MapGet("/policies", GetPolicies).WithName("GetMyPolicies");
         my.MapGet("/claims", GetClaims).WithName("GetMyClaims");
         my.MapGet("/claims/{id:guid}", GetClaim).WithName("GetMyClaim");
         my.MapPost("/claims", Submit).WithName("SubmitClaim")
+            .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
         my.MapPost("/claims/{id:guid}/info", ProvideInfo).WithName("ProvideInfo")
+            .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
             .ProducesProblem(StatusCodes.Status409Conflict);
     }
