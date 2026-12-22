@@ -169,7 +169,7 @@ The full contract is in [frontend/openapi.json](frontend/openapi.json).
 
 | Status | When | Body |
 |---|---|---|
-| 400 | A field is missing or too long | Problem details, with messages per field in `errors` |
+| 400 | A field is missing or out of range, or the request can't be read | Problem details, with messages per field in `errors` when a field is invalid |
 | 401 | Not logged in, or wrong username or password | Empty |
 | 403 | Logged in with the wrong role | Empty |
 | 404 | No such claim, or it belongs to another claimant | Empty |
@@ -186,7 +186,7 @@ The full contract is in [frontend/openapi.json](frontend/openapi.json).
 }
 ```
 
-404, 409 and 422 are in the OpenAPI spec. 400, 401 and 403 are not listed there yet.
+The OpenAPI spec lists these for every endpoint they apply to. Anything unexpected is a 500, with no internal details in the body.
 
 ### Pagination
 

@@ -31,7 +31,8 @@ It covers design and build decisions. Where I accepted something without giving 
 - **Asked:** What liability exposure means in the first place.
 - **AI offered:** (1) the claimant's estimate, marked unassessed, (2) zero until a reserve is set, (3) a fixed default. It recommended 1.
 - **Outcome:** I chose 1. No reason recorded at the time.
-- **My reason (added 22 Dec):** It is the maximum liability borne by the insurer.
+- **My reason (added 22 Dec):** The claimant's estimate is the most they have asked for, so before assessment it is the safest figure for what the insurer may have to pay. Once an officer sets a reserve, that replaces it.
+- **How that was worded:** I first called it the maximum liability borne by the insurer. The AI pointed out that an estimate isn't a hard limit, as repairs can cost more, and suggested this wording. I accepted it.
 
 ### 6. Scope
 - **AI proposed:** Motor claims only, one complete flow, seeded test users with claimant and officer roles.
@@ -127,3 +128,9 @@ It covers design and build decisions. Where I accepted something without giving 
   - Pages follow a claim, not a page number, so a claim isn't skipped when a colleague picks one up in between.
   - Only the queue is paginated, not the other lists.
 - **Trade-off:** Officers can go to the next page or back to the first, but can't jump to a given page.
+
+### 15. Error responses in the API contract
+- **AI flagged:** The OpenAPI spec left out the 400, 401 and 403 responses.
+- **Outcome:** I asked for them to be added.
+- **AI built:** Each endpoint now lists the errors it can return, with tests that check the spec.
+- **Problem found on the way:** Sending text as an amount returned a 500 in Development instead of a 400. Fixed, with a test that failed first.
