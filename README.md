@@ -4,6 +4,18 @@ A motor claims platform for claimants and claims staff. Claimants report an inci
 
 **Status:** one complete motor claim flow works end to end, from the Angular app to SQL Server.
 
+**Contents:** [Screenshots](#screenshots) · [Run it](#run-it) · [Test it](#test-it) · [How a claim moves](#how-a-claim-moves) · [Data model](#data-model) · [API](#api) · [Where to look in the code](#where-to-look-in-the-code) · [Main decisions](#main-decisions) · [Known limits](#known-limits) · [AI journal](docs/AI-JOURNAL.md)
+
+## Screenshots
+
+One claim, from report to payment.
+
+| Claimant | Officer |
+|---|---|
+| **1. Reports an incident**<br>![Form for reporting an incident](docs/screenshots/1-claimant-report.png) | **2. Finds it in the queue**<br>![Queue of unassigned claims, one marked overdue](docs/screenshots/2-officer-queue.png) |
+| **3. Answers the officer's question**<br>![Claim progress with a form to answer the question](docs/screenshots/3-claimant-answer.png) | **4. Sets a reserve and approves**<br>![Claim details with reserve, question, approve and reject forms](docs/screenshots/4-officer-decide.png) |
+| **5. Is told at every step**<br>![Claim list with a list of updates](docs/screenshots/5-claimant-updates.png) | **6. Sees team workload and liability**<br>![Liability by market and workload by officer](docs/screenshots/6-officer-team.png) |
+
 ## Run it
 
 You need the .NET 10 SDK, Node.js 24, and SQL Server Express on `localhost\SQLEXPRESS`, with your Windows login able to create databases.
@@ -65,6 +77,133 @@ stateDiagram-v2
 
 The rules live in [Claim.cs](backend/src/Claims.Domain/Claim.cs).
 
+[ClaimLifecycleTests.cs](backend/tests/Claims.Domain.Tests/ClaimLifecycleTests.cs) tries every action from every status, so any move that isn't in this diagram is proven to be refused.
+
+## Data model
+
+```mermaid
+erDiagram
+    USER ||--o{ POLICY : holds
+    POLICY ||--o{ CLAIM : "is claimed on"
+    USER ||--o{ CLAIM : "submits (claimant)"
+    USER |o--o{ CLAIM : "handles (officer)"
+    CLAIM ||--|{ STATUS_CHANGE : "has timeline"
+    CLAIM ||--o{ OUTBOX_MESSAGE : "raises event"
+    CLAIM ||--o{ NOTIFICATION : "is about"
+    USER ||--o{ NOTIFICATION : receives
+
+    USER {
+        guid Id PK
+        string Username UK
+        string Role "Claimant or Officer"
+    }
+    POLICY {
+        string PolicyNumber PK
+        guid HolderId
+        string Market
+        string Currency
+    }
+    CLAIM {
+        guid Id PK
+        string PolicyNumber FK
+        guid ClaimantId
+        guid AssignedOfficerId "null until picked up"
+        string Status
+        decimal EstimatedAmount
+        decimal Reserve "null until assessed"
+        decimal ApprovedAmount "null until approved"
+        rowversion RowVersion "catches clashing edits"
+    }
+    STATUS_CHANGE {
+        long Id PK
+        guid ClaimId FK
+        string From
+        string To
+        guid ChangedBy
+        string Note
+    }
+    OUTBOX_MESSAGE {
+        long Id PK
+        guid ClaimId
+        string Payload
+        datetime ProcessedAt "null while waiting"
+        int Attempts
+    }
+    NOTIFICATION {
+        long Id PK
+        guid EventId UK "stops duplicates"
+        guid UserId
+        guid ClaimId
+        string Message
+    }
+```
+
+Main columns only. Each module has its own schema: `auth`, `claims`, `outbox` and `notifications`. Links between modules are plain IDs with no foreign key, so a module can be split out later. The only foreign keys are the two marked FK, both inside `claims`.
+
+## API
+
+The full contract is in [frontend/openapi.json](frontend/openapi.json).
+
+| Who | Endpoint | What it does |
+|---|---|---|
+| Anyone | `POST /api/auth/login` | Log in and get a token |
+| Claimant | `GET /api/my/policies` | Own policies |
+| | `GET /api/my/claims` | Own claims, newest first |
+| | `POST /api/my/claims` | Report an incident |
+| | `GET /api/my/claims/{id}` | One claim with its timeline |
+| | `POST /api/my/claims/{id}/info` | Answer the officer's question |
+| | `GET /api/my/notifications` | The latest 50 updates |
+| Officer | `GET /api/staff/queue` | Unassigned claims, oldest first |
+| | `GET /api/staff/claims` | Claims assigned to me, oldest first |
+| | `GET /api/staff/claims/{id}` | One claim, including the reserve |
+| | `POST /api/staff/claims/{id}/pick-up` | Take a claim from the queue |
+| | `PUT /api/staff/claims/{id}/reserve` | Set or change the reserve |
+| | `POST /api/staff/claims/{id}/request-info` | Ask the claimant a question |
+| | `POST /api/staff/claims/{id}/approve` | Approve an amount |
+| | `POST /api/staff/claims/{id}/reject` | Reject with a reason |
+| | `POST /api/staff/claims/{id}/settle` | Mark as paid |
+| | `GET /api/staff/workload` | Team workload |
+| | `GET /api/staff/liability` | Outstanding liability by market |
+
+### Errors
+
+| Status | When | Body |
+|---|---|---|
+| 400 | A field is missing or too long | Problem details, with messages per field in `errors` |
+| 401 | Not logged in, or wrong username or password | Empty |
+| 403 | Logged in with the wrong role | Empty |
+| 404 | No such claim, or it belongs to another claimant | Empty |
+| 409 | Someone else changed the claim first | Problem details |
+| 422 | A claim rule was broken | Problem details, with the reason in `detail` |
+
+"Problem details" is the standard `application/problem+json` format. A broken rule looks like this, and the app shows `detail` to the user as it is:
+
+```json
+{
+  "title": "That isn't allowed",
+  "status": 422,
+  "detail": "Estimated amount must be more than zero."
+}
+```
+
+404, 409 and 422 are in the OpenAPI spec. 400, 401 and 403 are not listed there yet.
+
+### Pagination
+
+There is none yet. The staff queue returns every unassigned claim in one response, which only works while the queue is short. The next step would be paging by `SubmittedAt` and `Id`, because with page numbers officers would skip claims whenever a colleague picks one up.
+
+## Where to look in the code
+
+| Topic | Files |
+|---|---|
+| Claim rules, with no database or web code | [Claims.Domain](backend/src/Claims.Domain) |
+| Tables and migrations | [ClaimsDbContext.cs](backend/src/Claims.Api/Data/ClaimsDbContext.cs), [Migrations](backend/src/Claims.Api/Data/Migrations) |
+| Outbox | Events are saved in [ClaimsDbContext.cs](backend/src/Claims.Api/Data/ClaimsDbContext.cs). [OutboxWorker.cs](backend/src/Claims.Api/Outbox/OutboxWorker.cs) polls and [OutboxProcessor.cs](backend/src/Claims.Api/Outbox/OutboxProcessor.cs) delivers and retries |
+| Workload dashboard | `GetWorkload` in [StaffEndpoints.cs](backend/src/Claims.Api/Claims/StaffEndpoints.cs) loads all claims, then [TeamWorkload.cs](backend/src/Claims.Domain/TeamWorkload.cs) calculates |
+| Liability dashboard | `GetLiability` in [StaffEndpoints.cs](backend/src/Claims.Api/Claims/StaffEndpoints.cs) loads open claims, then [LiabilityExposure.cs](backend/src/Claims.Domain/LiabilityExposure.cs) calculates |
+| Backend tests | [Domain rules](backend/tests/Claims.Domain.Tests), [API and outbox on a real SQL Server](backend/tests/Claims.Api.Tests) |
+| Frontend tests | [core.spec.ts](frontend/src/app/core/core.spec.ts), [claim-progress.spec.ts](frontend/src/app/shared/claim-progress.spec.ts), [claim-id.pipe.spec.ts](frontend/src/app/shared/claim-id.pipe.spec.ts) |
+
 ## Main decisions
 
 **One service, split into modules.** There is one team and one release cycle, so separate services would add cost without a benefit. Claims, notifications and login each have their own folder and database schema. Notifications would be the first to split out: it only learns about claims through events.
@@ -102,6 +241,7 @@ npm --prefix frontend run api
 ## Known limits
 
 - The dashboards read live claims and calculate in memory. That is fine at this size, but would need SQL queries or a read model at real volume.
+- Lists aren't paginated. See [Pagination](#pagination).
 - An event that fails 10 times stays in the outbox table with its error. Nothing alerts anyone yet.
 - The same officer can approve and settle a claim. A second approver would be a sensible next control.
 - There is no file upload, claim reassignment, or check that the policy was active on the incident date.
