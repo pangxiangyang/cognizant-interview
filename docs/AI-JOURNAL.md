@@ -30,7 +30,8 @@ It covers design and build decisions. Where I accepted something without giving 
 ### 5. What does an unassessed claim count as in liability exposure?
 - **Asked:** What liability exposure means in the first place.
 - **AI offered:** (1) the claimant's estimate, marked unassessed, (2) zero until a reserve is set, (3) a fixed default. It recommended 1.
-- **Outcome:** I chose 1. No reason recorded yet.
+- **Outcome:** I chose 1. No reason recorded at the time.
+- **My reason (added 22 Dec):** It is the maximum liability borne by the insurer.
 
 ### 6. Scope
 - **AI proposed:** Motor claims only, one complete flow, seeded test users with claimant and officer roles.
@@ -76,6 +77,9 @@ It covers design and build decisions. Where I accepted something without giving 
   - The first run of the outbox tests failed for the wrong reason (missing tables), so the AI fixed that and reran them before writing the code.
   - A new test used a made-up officer and broke the workload test. Fixed the test.
 - **My review (21 Dec):** Kept the overdue rule and the dashboards reading live claims. I gave no reasons, and did not comment on the other choices.
+- **My reasons (added 22 Dec):**
+  - 7 days makes sure claims are processed on time and the queue is always manageable.
+  - Reading live claims is for the demo. With a huge number of claims it would need caching and further work.
 
 ## 18 Dec 2026: build step 3, Angular app
 
@@ -92,6 +96,9 @@ It covers design and build decisions. Where I accepted something without giving 
 - **How it was checked:** 20 frontend tests, written together with the code and not before it. The AI also took a claim from submission to payment in a real browser, with a claimant and an officer logged in.
 - **Found and fixed in the browser:** updates didn't say which claim they were about, long descriptions had nowhere to be read in full, and the phone header wrapped badly.
 - **My review (21 Dec):** Kept the 5-second polling and the visual style. I gave no reasons, and did not comment on the other choices.
+- **My reasons (added 22 Dec):**
+  - SignalR would complicate the architecture unnecessarily. The dashboard has no high demand for real-time data.
+  - The visual style is simple and serves its purpose, so it needs no further refinement.
 
 ## 21 Dec 2026: changes after trying the app
 
@@ -109,4 +116,14 @@ It covers design and build decisions. Where I accepted something without giving 
 - **AI found:** The zip that looked like the submission held only the README, this journal and the Postman collection, so the code and tests it asked for already existed but weren't in it.
 - **AI built (Opus 5.6):** A data model, API list, error table and screenshots in the README, and a test that tries every action from every status. The test was written after the code and passed first time.
 - **AI flagged:** The feedback asks to document pagination on the staff queue, but there is none. The README now says so.
-- **Left open:** The missing reasons in #5, #10 and #11. The AI did not fill them in, as only I can give them.
+- **Missing reasons in #5, #10 and #11:** The AI asked me for them instead of filling them in. I gave them the same day, and they are marked as added on 22 Dec.
+
+### 14. Pagination on the staff queue
+- **AI offered:** Leave it as a documented limit, or build it. It recommended leaving it.
+- **Outcome:** Overrode the recommendation. I asked for it to be built.
+- **AI built:** Pages of 20 that start after the last claim seen, with links to the next and first page. The tests were written first and seen failing.
+- **Choices the AI made without asking me:**
+  - The page size of 20, and a limit of 100 for API callers.
+  - Pages follow a claim, not a page number, so a claim isn't skipped when a colleague picks one up in between.
+  - Only the queue is paginated, not the other lists.
+- **Trade-off:** Officers can go to the next page or back to the first, but can't jump to a given page.

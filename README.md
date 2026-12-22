@@ -153,7 +153,7 @@ The full contract is in [frontend/openapi.json](frontend/openapi.json).
 | | `GET /api/my/claims/{id}` | One claim with its timeline |
 | | `POST /api/my/claims/{id}/info` | Answer the officer's question |
 | | `GET /api/my/notifications` | The latest 50 updates |
-| Officer | `GET /api/staff/queue` | Unassigned claims, oldest first |
+| Officer | `GET /api/staff/queue` | Unassigned claims, oldest first, in pages |
 | | `GET /api/staff/claims` | Claims assigned to me, oldest first |
 | | `GET /api/staff/claims/{id}` | One claim, including the reserve |
 | | `POST /api/staff/claims/{id}/pick-up` | Take a claim from the queue |
@@ -190,7 +190,19 @@ The full contract is in [frontend/openapi.json](frontend/openapi.json).
 
 ### Pagination
 
-There is none yet. The staff queue returns every unassigned claim in one response, which only works while the queue is short. The next step would be paging by `SubmittedAt` and `Id`, because with page numbers officers would skip claims whenever a colleague picks one up.
+The staff queue comes in pages of 20. `limit` changes the size, from 1 to 100.
+
+```
+GET /api/staff/queue?limit=20
+→ { "claims": [ ... ], "next": "<claim id>" }
+
+GET /api/staff/queue?limit=20&after=<claim id>
+→ { "claims": [ ... ], "next": null }
+```
+
+Pass `next` as `after` to get the following page. It is `null` on the last one. Pages start after a claim instead of at a page number, so officers don't skip any when a colleague picks one up in between. Claims are ordered by submission time, then ID.
+
+The other lists aren't paginated. Notifications stop at the latest 50.
 
 ## Where to look in the code
 
@@ -202,7 +214,7 @@ There is none yet. The staff queue returns every unassigned claim in one respons
 | Workload dashboard | `GetWorkload` in [StaffEndpoints.cs](backend/src/Claims.Api/Claims/StaffEndpoints.cs) loads all claims, then [TeamWorkload.cs](backend/src/Claims.Domain/TeamWorkload.cs) calculates |
 | Liability dashboard | `GetLiability` in [StaffEndpoints.cs](backend/src/Claims.Api/Claims/StaffEndpoints.cs) loads open claims, then [LiabilityExposure.cs](backend/src/Claims.Domain/LiabilityExposure.cs) calculates |
 | Backend tests | [Domain rules](backend/tests/Claims.Domain.Tests), [API and outbox on a real SQL Server](backend/tests/Claims.Api.Tests) |
-| Frontend tests | [core.spec.ts](frontend/src/app/core/core.spec.ts), [claim-progress.spec.ts](frontend/src/app/shared/claim-progress.spec.ts), [claim-id.pipe.spec.ts](frontend/src/app/shared/claim-id.pipe.spec.ts) |
+| Frontend tests | [core.spec.ts](frontend/src/app/core/core.spec.ts), [claim-progress.spec.ts](frontend/src/app/shared/claim-progress.spec.ts), [claim-id.pipe.spec.ts](frontend/src/app/shared/claim-id.pipe.spec.ts), [staff-list-page.spec.ts](frontend/src/app/staff/staff-list-page.spec.ts) |
 
 ## Main decisions
 
@@ -230,18 +242,18 @@ curl.exe -o frontend/openapi.json http://localhost:5214/openapi/v1.json
 npm --prefix frontend run api
 ```
 
-**The screens check for changes every 5 seconds**, because the other side can change a claim at any time. Polling is simple and fine at this size. SignalR would be the next step.
+**The screens check for changes every 5 seconds**, because the other side can change a claim at any time. Nobody here depends on real-time data, so SignalR would complicate the architecture for little gain.
 
 ## Assumptions
 
-- A claim is overdue when it is still with the team more than 7 days after submission. It isn't flagged while it is waiting on the claimant. The limit is set in `appsettings.json`.
+- A claim is overdue when it is still with the team more than 7 days after submission. This is to get claims processed on time and keep the queue manageable. It isn't flagged while it is waiting on the claimant. The limit is set in `appsettings.json`.
 - A policy decides the market and currency of its claims.
 - The demo data uses Singapore and Thailand as examples. The brief doesn't name the six markets.
 
 ## Known limits
 
 - The dashboards read live claims and calculate in memory. That is fine at this size, but would need SQL queries or a read model at real volume.
-- Lists aren't paginated. See [Pagination](#pagination).
+- Only the staff queue is paginated. A claimant's claims and an officer's own claims come back in one response.
 - An event that fails 10 times stays in the outbox table with its error. Nothing alerts anyone yet.
 - The same officer can approve and settle a claim. A second approver would be a sensible next control.
 - There is no file upload, claim reassignment, or check that the policy was active on the incident date.
