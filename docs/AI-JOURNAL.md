@@ -101,3 +101,12 @@ It covers design and build decisions. Where I accepted something without giving 
 - **I then asked for more:** Make each update link to its claim, and show the ID to officers too.
 - **AI built:** The whole update is now one link, with the claim ID underlined. The update text already was a link, but that wasn't clear. Officers see the ID in both lists and on the claim page. The AI also added it to the claimant's claim page.
 - **Trade-off:** Two claims could in theory share a short ID. A proper claim number would need a database change.
+
+## 22 Dec 2026: closing gaps from feedback
+
+### 13. Feedback on the submission
+- **Asked:** Pasted the feedback I got, without further instructions.
+- **AI found:** The zip that looked like the submission held only the README, this journal and the Postman collection, so the code and tests it asked for already existed but weren't in it.
+- **AI built (Opus 5.6):** A data model, API list, error table and screenshots in the README, and a test that tries every action from every status. The test was written after the code and passed first time.
+- **AI flagged:** The feedback asks to document pagination on the staff queue, but there is none. The README now says so.
+- **Left open:** The missing reasons in #5, #10 and #11. The AI did not fill them in, as only I can give them.
