@@ -1,23 +1,32 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { skip } from 'rxjs';
 import { Api } from '../api/api';
 import { getAssignedClaims, getQueue } from '../api/functions';
+import { QueuePage } from '../api/models';
 import { polled } from '../core/polled';
 import { ClaimIdPipe } from '../shared/claim-id.pipe';
 import { MoneyPipe } from '../shared/money.pipe';
 import { StatusTag } from '../shared/status-tag';
 
-const LISTS = {
+interface List {
+  heading: string;
+  empty: string;
+  load: (api: Api, after?: string) => Promise<QueuePage>;
+}
+
+const LISTS: Record<'queue' | 'mine', List> = {
   queue: {
     heading: 'Queue',
     empty: 'The queue is empty. New claims appear here as they come in.',
-    load: getQueue,
+    load: (api, after) => api.invoke(getQueue, { after }),
   },
   mine: {
     heading: 'My claims',
     empty: 'You have no claims yet. Pick one up from the queue.',
-    load: getAssignedClaims,
+    load: async (api) => ({ claims: await api.invoke(getAssignedClaims), next: null }),
   },
 };
 
@@ -29,12 +38,12 @@ const LISTS = {
     <div class="page-head">
       <h1>{{ list.heading }}</h1>
     </div>
-    @if (claims.error(); as message) {
+    @if (page.error(); as message) {
       <p class="error" role="alert">{{ message }}</p>
     }
 
-    @if (claims.value(); as rows) {
-      @if (rows.length) {
+    @if (page.value(); as current) {
+      @if (current.claims.length) {
         <div class="table-scroll">
           <table>
             <thead>
@@ -49,7 +58,7 @@ const LISTS = {
               </tr>
             </thead>
             <tbody>
-              @for (c of rows; track c.id) {
+              @for (c of current.claims; track c.id) {
                 <tr>
                   <td>
                     <a [routerLink]="['/staff/claims', c.id]">{{ c.id | claimId }}</a>
@@ -73,7 +82,17 @@ const LISTS = {
           </table>
         </div>
       } @else {
-        <p class="panel">{{ list.empty }}</p>
+        <p class="panel">{{ after() ? 'There are no more claims after this.' : list.empty }}</p>
+      }
+      @if (after() || current.next) {
+        <nav class="pages" aria-label="Pages">
+          @if (after()) {
+            <a routerLink=".">Back to the first page</a>
+          }
+          @if (current.next; as next) {
+            <a class="next" routerLink="." [queryParams]="{ after: next }">Next page</a>
+          }
+        </nav>
       }
     }
   `,
@@ -86,11 +105,32 @@ const LISTS = {
     .date {
       white-space: nowrap;
     }
+    .pages {
+      display: flex;
+      margin-top: 1rem;
+    }
+    .next {
+      margin-left: auto;
+    }
   `,
 })
 export class StaffListPage {
   private readonly api = inject(Api);
-  protected readonly list =
-    LISTS[inject(ActivatedRoute).snapshot.data['list'] as keyof typeof LISTS];
-  protected readonly claims = polled(() => this.api.invoke(this.list.load));
+  private readonly route = inject(ActivatedRoute);
+  protected readonly list = LISTS[this.route.snapshot.data['list'] as keyof typeof LISTS];
+  /** The last claim of the page before this one. It is in the address, so the back button works. */
+  protected readonly after = signal(this.afterInAddress());
+  protected readonly page = polled(() => this.list.load(this.api, this.after()));
+
+  constructor() {
+    // The first page load is already covered by polled()
+    this.route.queryParamMap.pipe(skip(1), takeUntilDestroyed()).subscribe(() => {
+      this.after.set(this.afterInAddress());
+      void this.page.refresh();
+    });
+  }
+
+  private afterInAddress(): string | undefined {
+    return this.route.snapshot.queryParamMap.get('after') ?? undefined;
+  }
 }

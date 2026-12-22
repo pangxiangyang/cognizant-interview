@@ -18,7 +18,7 @@ public class ClaimFlowTests(ApiFixture api)
         var olivia = await api.LoginAsync(ApiFixture.Olivia);
 
         var id = await mei.SubmitClaim();
-        Assert.Contains((await olivia.GetJson("/api/staff/queue")).AsArray(), c => (Guid)c!["id"]! == id);
+        Assert.Contains(id, await olivia.WholeQueue());
 
         await olivia.Post($"/api/staff/claims/{id}/pick-up");
         await olivia.Put($"/api/staff/claims/{id}/reserve", new { amount = 5000 });
@@ -59,7 +59,7 @@ public class ClaimFlowTests(ApiFixture api)
 
         await olivia.Post($"/api/staff/claims/{id}/pick-up");
 
-        Assert.DoesNotContain(id, Ids(await olivia.GetJson("/api/staff/queue")));
+        Assert.DoesNotContain(id, await olivia.WholeQueue());
         Assert.Contains(id, Ids(await olivia.GetJson("/api/staff/claims")));
         Assert.DoesNotContain(id, Ids(await daniel.GetJson("/api/staff/claims")));
     }

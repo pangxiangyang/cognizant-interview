@@ -12,6 +12,7 @@ export type { NotificationView } from './models/notification-view';
 export type { OfficerWorkloadView } from './models/officer-workload-view';
 export type { ProblemDetails } from './models/problem-details';
 export type { ProvideInfoRequest } from './models/provide-info-request';
+export type { QueuePage } from './models/queue-page';
 export type { RejectRequest } from './models/reject-request';
 export type { RequestInfoRequest } from './models/request-info-request';
 export type { Role } from './models/role';

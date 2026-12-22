@@ -22,14 +22,21 @@ public sealed record OfficerWorkloadView(
 public sealed record TeamWorkloadView(
     int Unassigned, int UnassignedOverdue, IReadOnlyList<OfficerWorkloadView> Officers);
 
+/// <summary>
+/// One page of the queue. <c>Next</c> is the claim to pass as <c>after</c> to get the page that follows, or null
+/// on the last page.
+/// </summary>
+public sealed record QueuePage(IReadOnlyList<StaffClaim> Claims, Guid? Next);
+
 public static class StaffEndpoints
 {
     public static void MapStaffEndpoints(this IEndpointRouteBuilder app)
     {
         var staff = app.MapGroup("/api/staff").RequireAuthorization(nameof(Role.Officer)).WithTags("Staff");
 
-        staff.MapGet("/queue", (StaffClaims claims, CancellationToken ct) =>
-            claims.List(c => c.AssignedOfficerId == null, ct)).WithName("GetQueue");
+        staff.MapGet("/queue", (
+                Guid? after, StaffClaims claims, CancellationToken ct, [Range(1, 100)] int limit = 20) =>
+            claims.Queue(after, limit, ct)).WithName("GetQueue");
 
         staff.MapGet("/claims", (ClaimsPrincipal user, StaffClaims claims, CancellationToken ct) =>
         {

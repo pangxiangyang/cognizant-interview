@@ -76,6 +76,20 @@ internal static class Http
         return (Guid)claim["id"]!;
     }
 
+    /// <summary>Follows the queue's pages to the end and returns the claim IDs in order.</summary>
+    public static async Task<List<Guid>> WholeQueue(this HttpClient officer, int limit = 100)
+    {
+        var ids = new List<Guid>();
+        var url = $"/api/staff/queue?limit={limit}";
+        for (var next = url; next is not null;)
+        {
+            var page = await officer.GetJson(next);
+            ids.AddRange(page["claims"]!.AsArray().Select(c => (Guid)c!["id"]!));
+            next = page["next"] is { } after ? $"{url}&after={after}" : null;
+        }
+        return ids;
+    }
+
     public static object NewClaim(string policy = "SG-MOTOR-1001", decimal estimate = 6000m) => new
     {
         policyNumber = policy,

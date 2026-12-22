@@ -7,14 +7,18 @@ import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
-import { StaffClaim } from '../../models/staff-claim';
+import { QueuePage } from '../../models/queue-page';
 
 export interface GetQueue$Params {
+  after?: string;
+  limit?: number;
 }
 
-export function getQueue(http: HttpClient, rootUrl: string, params?: GetQueue$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<StaffClaim>>> {
+export function getQueue(http: HttpClient, rootUrl: string, params?: GetQueue$Params, context?: HttpContext): Observable<StrictHttpResponse<QueuePage>> {
   const rb = new RequestBuilder(rootUrl, getQueue.PATH, 'get');
   if (params) {
+    rb.query('after', params.after, {});
+    rb.query('limit', params.limit, {});
   }
 
   return http.request(
@@ -22,7 +26,7 @@ export function getQueue(http: HttpClient, rootUrl: string, params?: GetQueue$Pa
   ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
-      return r as StrictHttpResponse<Array<StaffClaim>>;
+      return r as StrictHttpResponse<QueuePage>;
     })
   );
 }
