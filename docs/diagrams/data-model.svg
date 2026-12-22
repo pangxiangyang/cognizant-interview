@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1170 804" width="1170" height="804" role="img" font-family="Segoe UI, system-ui, Roboto, Helvetica, Arial, sans-serif">
+<title>Data model: users, policies, claims, status changes, notifications and outbox messages</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#55625b"/></marker></defs>
+<rect width="1170" height="804" fill="#fff"/>
+<rect x="16" y="20" width="288" height="172" rx="10" fill="#edf1ef" stroke="#cdd6d1"/>
+<text x="30" y="41" font-size="12" fill="#55625b" font-weight="400" text-anchor="start">auth schema</text>
+<rect x="436" y="20" width="718" height="522" rx="10" fill="#edf1ef" stroke="#cdd6d1"/>
+<text x="450" y="41" font-size="12" fill="#55625b" font-weight="400" text-anchor="start">claims schema</text>
+<rect x="16" y="390" width="288" height="206" rx="10" fill="#edf1ef" stroke="#cdd6d1"/>
+<text x="30" y="411" font-size="12" fill="#55625b" font-weight="400" text-anchor="start">notifications schema</text>
+<rect x="436" y="582" width="288" height="206" rx="10" fill="#edf1ef" stroke="#cdd6d1"/>
+<text x="450" y="603" font-size="12" fill="#55625b" font-weight="400" text-anchor="start">outbox schema</text>
+<path d="M290 118H450" fill="none" stroke="#55625b" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="370" y="111" font-size="12" fill="#17211c" font-weight="400" text-anchor="middle">holds</text>
+<text x="308" y="134" font-size="11" fill="#0b5d3b" font-weight="600" text-anchor="start">1</text>
+<text x="432" y="134" font-size="11" fill="#0b5d3b" font-weight="600" text-anchor="end">many</text>
+<path d="M240 158V320H450" fill="none" stroke="#55625b" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="370" y="313" font-size="12" fill="#17211c" font-weight="400" text-anchor="middle">submits (claimant)</text>
+<text x="248" y="206" font-size="11" fill="#0b5d3b" font-weight="600" text-anchor="start">1</text>
+<text x="432" y="336" font-size="11" fill="#0b5d3b" font-weight="600" text-anchor="end">many</text>
+<path d="M195 158V366H450" fill="none" stroke="#55625b" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="370" y="359" font-size="12" fill="#17211c" font-weight="400" text-anchor="middle">handles (officer)</text>
+<text x="203" y="206" font-size="11" fill="#0b5d3b" font-weight="600" text-anchor="start">0 or 1</text>
+<text x="432" y="382" font-size="11" fill="#0b5d3b" font-weight="600" text-anchor="end">many</text>
+<path d="M150 158V424" fill="none" stroke="#55625b" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="142" y="300" font-size="12" fill="#17211c" font-weight="400" text-anchor="end">receives</text>
+<text x="142" y="206" font-size="11" fill="#0b5d3b" font-weight="600" text-anchor="end">1</text>
+<text x="142" y="384" font-size="11" fill="#0b5d3b" font-weight="600" text-anchor="end">many</text>
+<path d="M450 490H290" fill="none" stroke="#55625b" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="370" y="483" font-size="12" fill="#17211c" font-weight="400" text-anchor="middle">is about</text>
+<text x="432" y="506" font-size="11" fill="#0b5d3b" font-weight="600" text-anchor="end">1</text>
+<text x="310" y="506" font-size="11" fill="#0b5d3b" font-weight="600" text-anchor="start">many</text>
+<path d="M580 182V280" fill="none" stroke="#17211c" stroke-width="2"/>
+<text x="590" y="236" font-size="12" fill="#17211c" font-weight="400" text-anchor="start">is claimed on</text>
+<text x="590" y="200" font-size="11" fill="#0b5d3b" font-weight="600" text-anchor="start">1</text>
+<text x="590" y="272" font-size="11" fill="#0b5d3b" font-weight="600" text-anchor="start">many</text>
+<path d="M710 390H880" fill="none" stroke="#17211c" stroke-width="2"/>
+<text x="795" y="383" font-size="12" fill="#17211c" font-weight="400" text-anchor="middle">has timeline</text>
+<text x="718" y="406" font-size="11" fill="#0b5d3b" font-weight="600" text-anchor="start">1</text>
+<text x="872" y="406" font-size="11" fill="#0b5d3b" font-weight="600" text-anchor="end">1 or more</text>
+<path d="M580 518V616" fill="none" stroke="#55625b" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="590" y="568" font-size="12" fill="#17211c" font-weight="400" text-anchor="start">raises event</text>
+<text x="590" y="536" font-size="11" fill="#0b5d3b" font-weight="600" text-anchor="start">1</text>
+<text x="590" y="606" font-size="11" fill="#0b5d3b" font-weight="600" text-anchor="start">many</text>
+<rect x="30" y="52" width="260" height="106" rx="6" fill="#fff" stroke="#0b5d3b" stroke-width="1.5"/>
+<path d="M30 82v-24a6 6 0 0 1 6-6h248a6 6 0 0 1 6 6v24z" fill="#0b5d3b"/>
+<text x="42" y="72" font-size="14" fill="#fff" font-weight="600" text-anchor="start">User</text>
+<text x="42" y="102" font-size="13" fill="#17211c" font-weight="600" text-anchor="start">Id</text>
+<text x="278" y="102" font-size="11" fill="#55625b" font-weight="400" text-anchor="end">key</text>
+<text x="42" y="124" font-size="13" fill="#17211c" font-weight="400" text-anchor="start">Username</text>
+<text x="278" y="124" font-size="11" fill="#55625b" font-weight="400" text-anchor="end">unique</text>
+<text x="42" y="146" font-size="13" fill="#17211c" font-weight="400" text-anchor="start">Role</text>
+<text x="278" y="146" font-size="11" fill="#55625b" font-weight="400" text-anchor="end">Claimant or Officer</text>
+<rect x="450" y="52" width="260" height="128" rx="6" fill="#fff" stroke="#0b5d3b" stroke-width="1.5"/>
+<path d="M450 82v-24a6 6 0 0 1 6-6h248a6 6 0 0 1 6 6v24z" fill="#0b5d3b"/>
+<text x="462" y="72" font-size="14" fill="#fff" font-weight="600" text-anchor="start">Policy</text>
+<text x="462" y="102" font-size="13" fill="#17211c" font-weight="600" text-anchor="start">PolicyNumber</text>
+<text x="698" y="102" font-size="11" fill="#55625b" font-weight="400" text-anchor="end">key</text>
+<text x="462" y="124" font-size="13" fill="#17211c" font-weight="400" text-anchor="start">HolderId</text>
+
+<text x="462" y="146" font-size="13" fill="#17211c" font-weight="400" text-anchor="start">Market</text>
+
+<text x="462" y="168" font-size="13" fill="#17211c" font-weight="400" text-anchor="start">Currency</text>
+
+<rect x="450" y="280" width="260" height="238" rx="6" fill="#fff" stroke="#0b5d3b" stroke-width="1.5"/>
+<path d="M450 310v-24a6 6 0 0 1 6-6h248a6 6 0 0 1 6 6v24z" fill="#0b5d3b"/>
+<text x="462" y="300" font-size="14" fill="#fff" font-weight="600" text-anchor="start">Claim</text>
+<text x="462" y="330" font-size="13" fill="#17211c" font-weight="600" text-anchor="start">Id</text>
+<text x="698" y="330" font-size="11" fill="#55625b" font-weight="400" text-anchor="end">key</text>
+<text x="462" y="352" font-size="13" fill="#17211c" font-weight="600" text-anchor="start">PolicyNumber</text>
+<text x="698" y="352" font-size="11" fill="#55625b" font-weight="400" text-anchor="end">foreign key</text>
+<text x="462" y="374" font-size="13" fill="#17211c" font-weight="400" text-anchor="start">ClaimantId</text>
+
+<text x="462" y="396" font-size="13" fill="#17211c" font-weight="400" text-anchor="start">AssignedOfficerId</text>
+<text x="698" y="396" font-size="11" fill="#55625b" font-weight="400" text-anchor="end">empty until picked up</text>
+<text x="462" y="418" font-size="13" fill="#17211c" font-weight="400" text-anchor="start">Status</text>
+
+<text x="462" y="440" font-size="13" fill="#17211c" font-weight="400" text-anchor="start">EstimatedAmount</text>
+
+<text x="462" y="462" font-size="13" fill="#17211c" font-weight="400" text-anchor="start">Reserve</text>
+<text x="698" y="462" font-size="11" fill="#55625b" font-weight="400" text-anchor="end">empty until assessed</text>
+<text x="462" y="484" font-size="13" fill="#17211c" font-weight="400" text-anchor="start">ApprovedAmount</text>
+<text x="698" y="484" font-size="11" fill="#55625b" font-weight="400" text-anchor="end">empty until approved</text>
+<text x="462" y="506" font-size="13" fill="#17211c" font-weight="400" text-anchor="start">RowVersion</text>
+<text x="698" y="506" font-size="11" fill="#55625b" font-weight="400" text-anchor="end">catches clashing edits</text>
+<rect x="880" y="280" width="260" height="172" rx="6" fill="#fff" stroke="#0b5d3b" stroke-width="1.5"/>
+<path d="M880 310v-24a6 6 0 0 1 6-6h248a6 6 0 0 1 6 6v24z" fill="#0b5d3b"/>
+<text x="892" y="300" font-size="14" fill="#fff" font-weight="600" text-anchor="start">StatusChange</text>
+<text x="892" y="330" font-size="13" fill="#17211c" font-weight="600" text-anchor="start">Id</text>
+<text x="1128" y="330" font-size="11" fill="#55625b" font-weight="400" text-anchor="end">key</text>
+<text x="892" y="352" font-size="13" fill="#17211c" font-weight="600" text-anchor="start">ClaimId</text>
+<text x="1128" y="352" font-size="11" fill="#55625b" font-weight="400" text-anchor="end">foreign key</text>
+<text x="892" y="374" font-size="13" fill="#17211c" font-weight="400" text-anchor="start">From</text>
+
+<text x="892" y="396" font-size="13" fill="#17211c" font-weight="400" text-anchor="start">To</text>
+
+<text x="892" y="418" font-size="13" fill="#17211c" font-weight="400" text-anchor="start">ChangedBy</text>
+
+<text x="892" y="440" font-size="13" fill="#17211c" font-weight="400" text-anchor="start">Note</text>
+
+<rect x="30" y="424" width="260" height="150" rx="6" fill="#fff" stroke="#0b5d3b" stroke-width="1.5"/>
+<path d="M30 454v-24a6 6 0 0 1 6-6h248a6 6 0 0 1 6 6v24z" fill="#0b5d3b"/>
+<text x="42" y="444" font-size="14" fill="#fff" font-weight="600" text-anchor="start">Notification</text>
+<text x="42" y="474" font-size="13" fill="#17211c" font-weight="600" text-anchor="start">Id</text>
+<text x="278" y="474" font-size="11" fill="#55625b" font-weight="400" text-anchor="end">key</text>
+<text x="42" y="496" font-size="13" fill="#17211c" font-weight="400" text-anchor="start">EventId</text>
+<text x="278" y="496" font-size="11" fill="#55625b" font-weight="400" text-anchor="end">unique, stops duplicates</text>
+<text x="42" y="518" font-size="13" fill="#17211c" font-weight="400" text-anchor="start">UserId</text>
+
+<text x="42" y="540" font-size="13" fill="#17211c" font-weight="400" text-anchor="start">ClaimId</text>
+
+<text x="42" y="562" font-size="13" fill="#17211c" font-weight="400" text-anchor="start">Message</text>
+
+<rect x="450" y="616" width="260" height="150" rx="6" fill="#fff" stroke="#0b5d3b" stroke-width="1.5"/>
+<path d="M450 646v-24a6 6 0 0 1 6-6h248a6 6 0 0 1 6 6v24z" fill="#0b5d3b"/>
+<text x="462" y="636" font-size="14" fill="#fff" font-weight="600" text-anchor="start">OutboxMessage</text>
+<text x="462" y="666" font-size="13" fill="#17211c" font-weight="600" text-anchor="start">Id</text>
+<text x="698" y="666" font-size="11" fill="#55625b" font-weight="400" text-anchor="end">key</text>
+<text x="462" y="688" font-size="13" fill="#17211c" font-weight="400" text-anchor="start">ClaimId</text>
+
+<text x="462" y="710" font-size="13" fill="#17211c" font-weight="400" text-anchor="start">Payload</text>
+
+<text x="462" y="732" font-size="13" fill="#17211c" font-weight="400" text-anchor="start">ProcessedAt</text>
+<text x="698" y="732" font-size="11" fill="#55625b" font-weight="400" text-anchor="end">empty while waiting</text>
+<text x="462" y="754" font-size="13" fill="#17211c" font-weight="400" text-anchor="start">Attempts</text>
+
+<path d="M800 640H850" fill="none" stroke="#17211c" stroke-width="2"/>
+<text x="862" y="644" font-size="12" fill="#17211c" font-weight="400" text-anchor="start">Foreign key in the database</text>
+<path d="M800 668H850" fill="none" stroke="#55625b" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="862" y="672" font-size="12" fill="#17211c" font-weight="400" text-anchor="start">Plain ID, so modules can be split later</text>
+</svg>

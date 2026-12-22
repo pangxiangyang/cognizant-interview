@@ -64,16 +64,7 @@ The API tests use the same SQL Server. They delete and recreate their own databa
 
 ## How a claim moves
 
-```mermaid
-stateDiagram-v2
-    [*] --> Submitted
-    Submitted --> UnderReview: officer picks up
-    UnderReview --> InfoRequested: officer asks
-    InfoRequested --> UnderReview: claimant answers
-    UnderReview --> Approved: needs a reserve
-    UnderReview --> Rejected: needs a reason
-    Approved --> Settled: paid
-```
+![Claim states: Submitted, UnderReview, InfoRequested, Approved, Settled and Rejected](docs/diagrams/claim-states.svg)
 
 The rules live in [Claim.cs](backend/src/Claims.Domain/Claim.cs).
 
@@ -81,64 +72,9 @@ The rules live in [Claim.cs](backend/src/Claims.Domain/Claim.cs).
 
 ## Data model
 
-```mermaid
-erDiagram
-    USER ||--o{ POLICY : holds
-    POLICY ||--o{ CLAIM : "is claimed on"
-    USER ||--o{ CLAIM : "submits (claimant)"
-    USER |o--o{ CLAIM : "handles (officer)"
-    CLAIM ||--|{ STATUS_CHANGE : "has timeline"
-    CLAIM ||--o{ OUTBOX_MESSAGE : "raises event"
-    CLAIM ||--o{ NOTIFICATION : "is about"
-    USER ||--o{ NOTIFICATION : receives
+![Data model: users hold policies, policies have claims, and claims have a timeline, events and notifications](docs/diagrams/data-model.svg)
 
-    USER {
-        guid Id PK
-        string Username UK
-        string Role "Claimant or Officer"
-    }
-    POLICY {
-        string PolicyNumber PK
-        guid HolderId
-        string Market
-        string Currency
-    }
-    CLAIM {
-        guid Id PK
-        string PolicyNumber FK
-        guid ClaimantId
-        guid AssignedOfficerId "null until picked up"
-        string Status
-        decimal EstimatedAmount
-        decimal Reserve "null until assessed"
-        decimal ApprovedAmount "null until approved"
-        rowversion RowVersion "catches clashing edits"
-    }
-    STATUS_CHANGE {
-        long Id PK
-        guid ClaimId FK
-        string From
-        string To
-        guid ChangedBy
-        string Note
-    }
-    OUTBOX_MESSAGE {
-        long Id PK
-        guid ClaimId
-        string Payload
-        datetime ProcessedAt "null while waiting"
-        int Attempts
-    }
-    NOTIFICATION {
-        long Id PK
-        guid EventId UK "stops duplicates"
-        guid UserId
-        guid ClaimId
-        string Message
-    }
-```
-
-Main columns only. Each module has its own schema: `auth`, `claims`, `outbox` and `notifications`. Links between modules are plain IDs with no foreign key, so a module can be split out later. The only foreign keys are the two marked FK, both inside `claims`.
+Main columns only. Each module has its own schema: `auth`, `claims`, `outbox` and `notifications`. Links between modules are plain IDs with no foreign key, so a module can be split out later. The only foreign keys are the two solid lines, both inside `claims`.
 
 ## API
 
