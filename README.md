@@ -64,7 +64,7 @@ The API tests use the same SQL Server. They delete and recreate their own databa
 
 ## How a claim moves
 
-![Claim states: Submitted, UnderReview, InfoRequested, Approved, Settled and Rejected](docs/diagrams/claim-states.svg)
+![Claim states: Submitted, UnderReview, InfoRequested, Approved, Settled and Rejected](docs/diagrams/claim-states.png)
 
 The rules live in [Claim.cs](backend/src/Claims.Domain/Claim.cs).
 
@@ -72,7 +72,7 @@ The rules live in [Claim.cs](backend/src/Claims.Domain/Claim.cs).
 
 ## Data model
 
-![Data model: users hold policies, policies have claims, and claims have a timeline, events and notifications](docs/diagrams/data-model.svg)
+![Data model: users hold policies, policies have claims, and claims have a timeline, events and notifications](docs/diagrams/data-model.png)
 
 Main columns only. Each module has its own schema: `auth`, `claims`, `outbox` and `notifications`. Links between modules are plain IDs with no foreign key, so a module can be split out later. The only foreign keys are the two solid lines, both inside `claims`.
 
